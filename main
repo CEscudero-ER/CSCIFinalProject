@@ -7,10 +7,10 @@ using namespace std;
 
 //Prototypes
 
-void displayStats(string statList[5], double stats[5]);
+void displayStats(string statList[5], double stats[5], string buffArrows[5]);
 double inputStats(string statList[5], double stats[5]);
 bool gameRunning = true;
-void choosebuff(string statCodeList[5], string statList[5], double buff[6], double buffCAP[6], double stats[5], int x, string y);
+void choosebuff(string statCodeList[5], string statList[5], double buff[6], double buffCAP[6], double stats[5], string buffArrows[5], int x, string y);
 void saveStats(string statList[5], double stats[5], string pname);
 void welcome(string statList[5], string statCodeList[5], string& pname);
 
@@ -35,18 +35,19 @@ int main()
     while (gameRunning == true)
     {
         cout << endl << pname << "'s stats:" << endl;
-        displayStats(statList, stats);
+        displayStats(statList, stats, buffArrows);
         cout << endl;
-        choosebuff(statCodeList, statList, buff, buffCAP, stats, x, y);
+        choosebuff(statCodeList, statList, buff, buffCAP, stats, buffArrows, x, y);
         cout << endl;
         cout << endl << pname << "'s stats:" << endl;
-        displayStats(statList, stats);
+        displayStats(statList, stats, buffArrows);
         cout << endl;
 
         cout << "Do you want to continue? (Y/N): ";
         cin >> choice;
-        while (choice != 'Y' && choice != 'N') {
-            cout << "Input is not valid! Enter a valid input. Do you want to continue ? (Y / N) : " << endl;
+        while (choice != 'Y' && choice != 'N' && choice != 'y' && choice != 'n')
+        {
+            cout << "Input is not valid! Enter a valid input. Do you want to continue? (Y/N): " << endl;
             cin >> choice;
         }
         if (choice == 'N' || choice == 'n')
@@ -54,9 +55,10 @@ int main()
             gameRunning = false;
         }
     }
-    
+
+    cout << endl;
     cout << "------------------------------------------------" << endl;
-    cout << "/////            final stat list           /////" << endl;
+    cout << "/////           Final Stat List!           /////" << endl;
     cout << "------------------------------------------------" << endl;
     for (int i = 0; i < 5; i++)
     {
@@ -82,15 +84,21 @@ double inputStats(string statList[5], double stats[5])
     {
         cout << "Please enter value for " << statList[i] << ": ";
         cin >> stats[i];
+        while (stats[i] < 0)
+        {
+            cout << "Can't be negative." << endl;
+            cout << "Please enter value for " << statList[i] << ": ";
+            cin >> stats[i];
+        }
     }
     return 0;
 }
 
-void displayStats(string statList[5], double stats[5])
+void displayStats(string statList[5], double stats[5], string buffArrows[5])
 {
     for (int i = 0; i < 5; i++)
     {
-        cout << statList[i] << ": " << stats[i] << endl;
+        cout << statList[i] << ": " << stats[i] << " " << buffArrows[i] << endl;
     }
 }
 
@@ -102,29 +110,37 @@ void displayShortStats(string statList[5], string statCodeList[5])
     }
 }
 
-void choosebuff(string statCodeList[5], string statList[5], double buff[6], double buffCAP[6], double stats[5], int x, string y) {
+void choosebuff(string statCodeList[5], string statList[5], double buff[6], double buffCAP[6], double stats[5], string buffArrows[5], int x, string y) {
     cout << "What stat do you want to buff? (Enter the short hand counterpart)" << endl;
     cin >> y;
-    while (y != "atk" && y != "def" && y != "spd" && y != "spatk" && y != "spdef") {
+    while (y != "atk" && y != "def" && y != "spd" && y != "spatk" && y != "spdef")
+    {
         cout << "Input is not valid. Input a valid input." << endl;
         cin >> y;
     }
-    for (int i = 0; i < 5; i++) {
-        if (statCodeList[i] == y) {
+    for (int i = 0; i < 5; i++)
+    {
+        if (statCodeList[i] == y)
+        {
             cout << "The stat you want to change is " << statList[i] << endl;
             cout << "How much do you want to buff " << statList[i] << " (1-6)? : ";
             cin >> x;
             while (x > 6 || x < 1)
             {
-                cout << "Value entered is invalid. Please try again with a valid value." << endl;
+                cout << "Value entered is invalid. Please try again with a valid value.";
                 cin >> x;
             }
             buffCAP[i] = buffCAP[i] + x;
-            if (buffCAP[i] > 6) {
-                cout << statList[i] << " has reached its buff cap." << endl;
+            if (buffCAP[i] > 6)
+            {
+                cout << endl;
+                cout << statList[i] << " has reached its buff cap, reverted back to ";
                 buffCAP[i] = buffCAP[i] - x;
+                cout << buffCAP[i] << ", don't go above 6 on a single stat." << endl;
             }
-            else {
+            else
+            {
+                buffArrows[i] += string(x, '^');
                 x = x - 1;
                 stats[i] = stats[i] + stats[i] * buff[x];
             }
@@ -132,14 +148,17 @@ void choosebuff(string statCodeList[5], string statList[5], double buff[6], doub
     }
 }
 
-void saveStats(string statList[5], double stats[5], string pname) {
+void saveStats(string statList[5], double stats[5], string pname)
+{
     ofstream outFile("PokemonStats.txt");
-    if (!outFile) {
+    if (!outFile)
+    {
         cout << "Error opening file!" << endl;
         return;
     }
     outFile << "Pokemon Name: " << pname << endl << pname << "'s Stats:" << endl;
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 5; i++)
+    {
         outFile << statList[i] << ": " << stats[i] << endl;
     }
     outFile << endl;
@@ -147,12 +166,13 @@ void saveStats(string statList[5], double stats[5], string pname) {
     cout << "Pokemon stats saved successfully!" << endl;
 }
 
-void welcome(string statList[5], string statCodeList[5], string& pname) {
-    cout << "Pokemon stats is a script that allows you to buff certain stats." << endl;
+void welcome(string statList[5], string statCodeList[5], string& pname)
+{
+    cout << "Pokemon Stats is a script that allows you to track stat buffs." << endl;
     cout << "What is your Pokemon's name?: ";
     cin >> pname;
     cout << endl;
     cout << "These are the stats available." << endl;
     displayShortStats(statList, statCodeList);
-    cout << "These stats correspond to their short hand counterparts." << endl;    
+    cout << "These stats correspond to their short hand counterparts." << endl;
 }
