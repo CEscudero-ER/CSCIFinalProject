@@ -11,7 +11,7 @@ void displayStats(string statList[5], double stats[5]);
 double inputStats(string statList[5], double stats[5]);
 bool gameRunning = true;
 void choosebuff(string statCodeList[5], string statList[5], double buff[6], double buffCAP[6], double stats[5], int x, string y);
-void saveStats(string statList[5], double stats[5]);
+void saveStats(string statList[5], double stats[5], string pname);
 void welcome(string statList[5], string statCodeList[5], string& pname);
 
 //main
@@ -70,7 +70,7 @@ int main()
     }
     cout << "------------------------------------------------" << endl;
 
-    saveStats(statList, stats);
+    saveStats(statList, stats, pname);
 
     return 0;
 }
@@ -132,12 +132,13 @@ void choosebuff(string statCodeList[5], string statList[5], double buff[6], doub
     }
 }
 
-void saveStats(string statList[5], double stats[5]) {
+void saveStats(string statList[5], double stats[5], string pname) {
     ofstream outFile("PokemonStats.txt");
     if (!outFile) {
         cout << "Error opening file!" << endl;
         return;
     }
+    outFile << "Pokemon Name: " << pname << endl << pname << "'s Stats:" << endl;
     for (int i = 0; i < 5; i++) {
         outFile << statList[i] << ": " << stats[i] << endl;
     }
