@@ -12,7 +12,7 @@ double inputStats(string statList[5], double stats[5]);
 bool gameRunning = true;
 void choosebuff(string statCodeList[5], string statList[5], double buff[6], double buffCAP[6], double stats[5], int x, string y);
 void saveStats(string statList[5], double stats[5]);
-void welcome(string statList[5], string statCodeList[5], string pname);
+void welcome(string statList[5], string statCodeList[5], string& pname);
 
 //main
 int main()
@@ -146,7 +146,7 @@ void saveStats(string statList[5], double stats[5]) {
     cout << "Pokemon stats saved successfully!" << endl;
 }
 
-void welcome(string statList[5], string statCodeList[5], string pname) {
+void welcome(string statList[5], string statCodeList[5], string& pname) {
     cout << "Pokemon stats is a script that allows you to buff certain stats." << endl;
     cout << "What is your Pokemon's name?: ";
     cin >> pname;
