@@ -1,5 +1,8 @@
 #include <iostream>
 #include <fstream>
+#include <string>
+#include <iomanip>
+#include <sstream>
 using namespace std;
 
 //Prototypes
@@ -7,8 +10,9 @@ using namespace std;
 void displayStats(string statList[5], double stats[5]);
 double inputStats(string statList[5], double stats[5]);
 bool gameRunning = true;
-void buffstats2nd(string statCodeList[5], string statList[5], double buff[6], double stats[5], int x, string y);
+void choosebuff(string statCodeList[5], string statList[5], double buff[6], double buffCAP[6], double stats[5], int x, string y);
 void saveStats(string statList[5], double stats[5]);
+void welcome(string statList[5], string statCodeList[5], string pname);
 
 //main
 int main()
@@ -17,17 +21,27 @@ int main()
     string y;
     string statCodeList[5] = { "atk", "def", "spd", "spatk", "spdef" };
     string statList[5] = { "Attack", "Defense", "Speed", "Special Attack", "Special Defense" };
+    string buffArrows[5] = { "", "", "", "", "" };
     double stats[5];
     double buff[6] = { 0.5, 1.0, 1.5, 2.0, 2.5, 3 };
+    double buffCAP[6] = { 0, 0, 0, 0, 0, 0 };
     char choice;
+    string pname;
 
+
+    welcome(statList, statCodeList, pname);
     inputStats(statList, stats);
 
     while (gameRunning == true)
     {
+        cout << endl << pname << "'s stats:" << endl;
         displayStats(statList, stats);
-        buffstats2nd(statCodeList, statList, buff, stats, x, y);
+        cout << endl;
+        choosebuff(statCodeList, statList, buff, buffCAP, stats, x, y);
+        cout << endl;
+        cout << endl << pname << "'s stats:" << endl;
         displayStats(statList, stats);
+        cout << endl;
 
         cout << "Do you want to continue? (Y/N): ";
         cin >> choice;
@@ -40,8 +54,24 @@ int main()
             gameRunning = false;
         }
     }
-    saveStats(statList, stats);
     
+    cout << "------------------------------------------------" << endl;
+    cout << "/////            final stat list           /////" << endl;
+    cout << "------------------------------------------------" << endl;
+    for (int i = 0; i < 5; i++)
+    {
+        ostringstream oss;
+        oss << statList[i] << ": " << stats[i];
+        if (!buffArrows[i].empty())
+        {
+            oss << " " << buffArrows[i];
+        }
+        cout << "///// " << left << setw(36) << oss.str() << " /////" << endl;
+    }
+    cout << "------------------------------------------------" << endl;
+
+    saveStats(statList, stats);
+
     return 0;
 }
 
@@ -64,8 +94,16 @@ void displayStats(string statList[5], double stats[5])
     }
 }
 
-void buffstats2nd(string statCodeList[5], string statList[5], double buff[6], double stats[5], int x, string y) {
-    cout << "What stat do you want to buff?" << endl;
+void displayShortStats(string statList[5], string statCodeList[5])
+{
+    for (int i = 0; i < 5; i++)
+    {
+        cout << statList[i] << " => " << statCodeList[i] << endl;
+    }
+}
+
+void choosebuff(string statCodeList[5], string statList[5], double buff[6], double buffCAP[6], double stats[5], int x, string y) {
+    cout << "What stat do you want to buff? (Enter the short hand counterpart)" << endl;
     cin >> y;
     while (y != "atk" && y != "def" && y != "spd" && y != "spatk" && y != "spdef") {
         cout << "Input is not valid. Input a valid input." << endl;
@@ -81,10 +119,16 @@ void buffstats2nd(string statCodeList[5], string statList[5], double buff[6], do
                 cout << "Value entered is invalid. Please try again with a valid value." << endl;
                 cin >> x;
             }
-            x = x - 1;
-            stats[i] = stats[i] + stats[i] * buff[x];
+            buffCAP[i] = buffCAP[i] + x;
+            if (buffCAP[i] > 6) {
+                cout << statList[i] << " has reached its buff cap." << endl;
+                buffCAP[i] = buffCAP[i] - x;
+            }
+            else {
+                x = x - 1;
+                stats[i] = stats[i] + stats[i] * buff[x];
+            }
         }
-
     }
 }
 
@@ -100,4 +144,14 @@ void saveStats(string statList[5], double stats[5]) {
     outFile << endl;
     outFile.close();
     cout << "Pokemon stats saved successfully!" << endl;
+}
+
+void welcome(string statList[5], string statCodeList[5], string pname) {
+    cout << "Pokemon stats is a script that allows you to buff certain stats." << endl;
+    cout << "What is your Pokemon's name?: ";
+    cin >> pname;
+    cout << endl;
+    cout << "These are the stats available." << endl;
+    displayShortStats(statList, statCodeList);
+    cout << "These stats correspond to their short hand counterparts." << endl;    
 }
